@@ -166,10 +166,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_virtual_machines : (
+        v.sql_license_type == null || (contains(["AHUB", "DR", "PAYG"], v.sql_license_type))
+      )
+    ])
+    error_message = "must be one of: AHUB, DR, PAYG"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
         v.auto_backup == null || (v.auto_backup.encryption_password == null || (length(v.auto_backup.encryption_password) > 0))
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
+        v.auto_backup == null || (v.auto_backup.manual_schedule == null || (contains(["Daily", "Weekly"], v.auto_backup.manual_schedule.full_backup_frequency)))
+      )
+    ])
+    error_message = "must be one of: Daily, Weekly"
   }
   validation {
     condition = alltrue([
@@ -198,6 +214,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_virtual_machines : (
+        v.auto_backup == null || (v.auto_backup.manual_schedule == null || (v.auto_backup.manual_schedule.days_of_week == null || (alltrue([for x in v.auto_backup.manual_schedule.days_of_week : contains(["Friday", "Monday", "Saturday", "Sunday", "Thursday", "Tuesday", "Wednesday"], x)]))))
+      )
+    ])
+    error_message = "must be one of: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
         v.auto_backup == null || (v.auto_backup.retention_period_in_days >= 1 && v.auto_backup.retention_period_in_days <= 30)
       )
     ])
@@ -210,6 +234,14 @@ EOT
       )
     ])
     error_message = "must be valid base64"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
+        v.auto_patching == null || (contains(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], v.auto_patching.day_of_week))
+      )
+    ])
+    error_message = "must be one of: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday"
   }
   validation {
     condition = alltrue([
@@ -242,6 +274,14 @@ EOT
       )
     ])
     error_message = "must be between 1 and 5"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
+        v.assessment == null || (v.assessment.schedule == null || (contains(["Friday", "Monday", "Saturday", "Sunday", "Thursday", "Tuesday", "Wednesday"], v.assessment.schedule.day_of_week)))
+      )
+    ])
+    error_message = "must be one of: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday"
   }
   validation {
     condition = alltrue([
@@ -286,6 +326,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_virtual_machines : (
+        v.sql_connectivity_type == null || (contains(["LOCAL", "PRIVATE", "PUBLIC"], v.sql_connectivity_type))
+      )
+    ])
+    error_message = "must be one of: LOCAL, PRIVATE, PUBLIC"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
         v.sql_connectivity_update_password == null || (length(v.sql_connectivity_update_password) > 0)
       )
     ])
@@ -294,10 +342,58 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_virtual_machines : (
+        v.sql_connectivity_update_username == null || (can(regex("^[^\\\\/\"\\[\\]:|<>+=;,?* .]{2,128}$", v.sql_connectivity_update_username)))
+      )
+    ])
+    error_message = "cannot contain special characters '\\/\"[]:|<>+=;,?* .'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
+        v.sql_instance == null || (v.sql_instance.collation == null || (can(regex("(^[A-Z]+)([A-Za-z0-9]+_)+((BIN|BIN2|CI_AI|CI_AI_KS|CI_AI_KS_WS|CI_AI_WS|CI_AS|CI_AS_KS|CI_AS_KS_WS|CS_AI|CS_AI_KS|CS_AI_KS_WS|CS_AI_WS|CS_AS|CS_AS_KS|CS_AS_KS_WS|CS_AS_WS)+)((_[A-Za-z0-9]+)+$)*", v.sql_instance.collation))))
+      )
+    ])
+    error_message = "This is not a valid collation."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
         v.sql_instance == null || (v.sql_instance.max_dop == null || (v.sql_instance.max_dop >= 0 && v.sql_instance.max_dop <= 32767))
       )
     ])
     error_message = "must be between 0 and 32767"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
+        v.sql_instance == null || (v.sql_instance.max_server_memory_mb == null || (v.sql_instance.max_server_memory_mb >= 128 && v.sql_instance.max_server_memory_mb <= 2147483647))
+      )
+    ])
+    error_message = "must be between 128 and 2147483647"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
+        v.sql_instance == null || (v.sql_instance.min_server_memory_mb == null || (v.sql_instance.min_server_memory_mb >= 0 && v.sql_instance.min_server_memory_mb <= 2147483647))
+      )
+    ])
+    error_message = "must be between 0 and 2147483647"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
+        v.storage_configuration == null || (contains(["ADD", "EXTEND", "NEW"], v.storage_configuration.disk_type))
+      )
+    ])
+    error_message = "must be one of: ADD, EXTEND, NEW"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
+        v.storage_configuration == null || (contains(["DW", "GENERAL", "OLTP"], v.storage_configuration.storage_workload_type))
+      )
+    ])
+    error_message = "must be one of: DW, GENERAL, OLTP"
   }
   validation {
     condition = alltrue([
@@ -355,6 +451,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 21 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
