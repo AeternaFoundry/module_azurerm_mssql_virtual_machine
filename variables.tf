@@ -8,11 +8,11 @@ Optional:
     - sql_connectivity_port
     - sql_connectivity_type
     - sql_connectivity_update_password
-    - sql_connectivity_update_password_key_vault_id (alternative to sql_connectivity_update_password - read from Key Vault instead)
-    - sql_connectivity_update_password_key_vault_secret_name (alternative to sql_connectivity_update_password - read from Key Vault instead)
+    - sql_connectivity_update_password_key_vault_id (with sql_connectivity_update_password_key_vault_secret_name, reads sql_connectivity_update_password from Key Vault instead)
+    - sql_connectivity_update_password_key_vault_secret_name (with sql_connectivity_update_password_key_vault_id, reads sql_connectivity_update_password from Key Vault instead)
     - sql_connectivity_update_username
-    - sql_connectivity_update_username_key_vault_id (alternative to sql_connectivity_update_username - read from Key Vault instead)
-    - sql_connectivity_update_username_key_vault_secret_name (alternative to sql_connectivity_update_username - read from Key Vault instead)
+    - sql_connectivity_update_username_key_vault_id (with sql_connectivity_update_username_key_vault_secret_name, reads sql_connectivity_update_username from Key Vault instead)
+    - sql_connectivity_update_username_key_vault_secret_name (with sql_connectivity_update_username_key_vault_id, reads sql_connectivity_update_username from Key Vault instead)
     - sql_license_type
     - sql_virtual_machine_group_id
     - tags
@@ -71,6 +71,11 @@ Optional:
             - log_file_growth_mb (optional)
             - log_file_size_mb (optional)
             - luns (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - wsfc_domain_credential (block):
         - cluster_bootstrap_account_password (required)
         - cluster_operator_account_password (required)
@@ -156,6 +161,12 @@ EOT
         log_file_size_mb       = optional(number)
         luns                   = list(number)
       }))
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
     wsfc_domain_credential = optional(object({
       cluster_bootstrap_account_password = string

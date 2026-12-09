@@ -126,6 +126,16 @@ resource "azurerm_mssql_virtual_machine" "mssql_virtual_machines" {
     }
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "wsfc_domain_credential" {
     for_each = each.value.wsfc_domain_credential != null ? [each.value.wsfc_domain_credential] : []
     content {
