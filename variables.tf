@@ -177,10 +177,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_virtual_machines : (
+        (v.sql_connectivity_update_password_key_vault_id == null) == (v.sql_connectivity_update_password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both sql_connectivity_update_password_key_vault_id and sql_connectivity_update_password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
+        (v.sql_connectivity_update_username_key_vault_id == null) == (v.sql_connectivity_update_username_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both sql_connectivity_update_username_key_vault_id and sql_connectivity_update_username_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.virtual_machine_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
         v.sql_license_type == null || (contains(["AHUB", "DR", "PAYG"], v.sql_license_type))
       )
     ])
-    error_message = "must be one of: AHUB, DR, PAYG"
+    error_message = "must be one of: \"AHUB\", \"DR\", \"PAYG\""
   }
   validation {
     condition = alltrue([
@@ -196,7 +220,7 @@ EOT
         v.auto_backup == null || (v.auto_backup.manual_schedule == null || (contains(["Daily", "Weekly"], v.auto_backup.manual_schedule.full_backup_frequency)))
       )
     ])
-    error_message = "must be one of: Daily, Weekly"
+    error_message = "must be one of: \"Daily\", \"Weekly\""
   }
   validation {
     condition = alltrue([
@@ -228,7 +252,7 @@ EOT
         v.auto_backup == null || (v.auto_backup.manual_schedule == null || (v.auto_backup.manual_schedule.days_of_week == null || (alltrue([for x in v.auto_backup.manual_schedule.days_of_week : contains(["Friday", "Monday", "Saturday", "Sunday", "Thursday", "Tuesday", "Wednesday"], x)]))))
       )
     ])
-    error_message = "must be one of: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday"
+    error_message = "must be one of: \"Friday\", \"Monday\", \"Saturday\", \"Sunday\", \"Thursday\", \"Tuesday\", \"Wednesday\""
   }
   validation {
     condition = alltrue([
@@ -252,7 +276,7 @@ EOT
         v.auto_patching == null || (contains(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], v.auto_patching.day_of_week))
       )
     ])
-    error_message = "must be one of: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday"
+    error_message = "must be one of: \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\""
   }
   validation {
     condition = alltrue([
@@ -292,7 +316,7 @@ EOT
         v.assessment == null || (v.assessment.schedule == null || (contains(["Friday", "Monday", "Saturday", "Sunday", "Thursday", "Tuesday", "Wednesday"], v.assessment.schedule.day_of_week)))
       )
     ])
-    error_message = "must be one of: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday"
+    error_message = "must be one of: \"Friday\", \"Monday\", \"Saturday\", \"Sunday\", \"Thursday\", \"Tuesday\", \"Wednesday\""
   }
   validation {
     condition = alltrue([
@@ -340,7 +364,7 @@ EOT
         v.sql_connectivity_type == null || (contains(["LOCAL", "PRIVATE", "PUBLIC"], v.sql_connectivity_type))
       )
     ])
-    error_message = "must be one of: LOCAL, PRIVATE, PUBLIC"
+    error_message = "must be one of: \"LOCAL\", \"PRIVATE\", \"PUBLIC\""
   }
   validation {
     condition = alltrue([
@@ -396,7 +420,7 @@ EOT
         v.storage_configuration == null || (contains(["ADD", "EXTEND", "NEW"], v.storage_configuration.disk_type))
       )
     ])
-    error_message = "must be one of: ADD, EXTEND, NEW"
+    error_message = "must be one of: \"ADD\", \"EXTEND\", \"NEW\""
   }
   validation {
     condition = alltrue([
@@ -404,7 +428,7 @@ EOT
         v.storage_configuration == null || (contains(["DW", "GENERAL", "OLTP"], v.storage_configuration.storage_workload_type))
       )
     ])
-    error_message = "must be one of: DW, GENERAL, OLTP"
+    error_message = "must be one of: \"DW\", \"GENERAL\", \"OLTP\""
   }
   validation {
     condition = alltrue([
@@ -429,6 +453,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machines : (
+        v.sql_virtual_machine_group_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.sql_virtual_machine_group_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -462,6 +494,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
